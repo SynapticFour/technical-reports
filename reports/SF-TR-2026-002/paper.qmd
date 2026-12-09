@@ -8,10 +8,10 @@ author:
     email: contact@synapticfour.com
     url: https://synapticfour.com
 
-date: "2026-06-23"
+date: "2026-12-09"
 date-format: "D MMMM YYYY"
 
-version: "1.0.0"
+version: "1.1.0"
 report-id: SF-TR-2026-002
 report-category: architecture
 series: "Synaptic Four Technical Reports"
@@ -27,6 +27,8 @@ keywords:
   - ferrum-meta
   - HelixTest
   - pathogen surveillance
+  - Android
+  - iOS
 
 abstract: |
   Genomics laboratories in resource-constrained settings often lack continuous
@@ -42,6 +44,8 @@ abstract: |
   data locally and connected hubs run full WES/TES and reproducible benchmarks.
   Validation uses HelixTest ferrum-africa profiles and Ferrum field CI scripts;
   results are a technical conformance signal, not official GA4GH certification.
+  Version 1.1.0 adds Android and iOS phones and tablets as experimental edge
+  targets, checked in emulator and simulator CI but not yet on a physical device.
 
 license: "CC BY 4.0"
 
@@ -54,7 +58,7 @@ citation:
   publisher: Synaptic Four
   doi: "10.5281/zenodo.20812669"
   url: "https://synapticfour.com/publications/sf-tr-2026-002"
-  issued: 2026-06-23
+  issued: 2026-12-09
 
 bibliography: references.bib
 csl: ../../csl/ieee.csl
@@ -147,6 +151,8 @@ assume PostgreSQL, Docker registries, or continuous connectivity.
    solar/battery power modes, and an append-only residency audit chain.
 5. **Pathogen workflows** — ONT multipart ingest, multi-pathogen Beacon
    filters, and opt-in Outbreak Mode for policy-gated emergency sharing.
+6. **Phones and tablets (experimental, v1.1.0)** — the same edge runtime built
+   for Android and iOS, as the node after sequencing; see @sec-mobile.
 
 This report is a **companion** to SF-TR-2026-001. Read SF-TR-2026-001 for full
 server-stack architecture, Crypt4GH DRS integration detail, and multi-engine WES/TES
@@ -242,6 +248,8 @@ device).
 | Cloud genomics platforms | Managed scale | Cloud dependency, sovereignty concerns |
 | Generic sync (rsync, rclone) | Byte transport | No DRS semantics, metadata, or audit chain |
 | ferrum-meta [@ferrum_meta2026] | Metadata schema layer | Schema only; Ferrum implements runtime binding |
+| Genopo [@samarakoon2020genopo] | Nanopore analysis (alignment, consensus, methylation) on Android phones | Analysis app; no GA4GH data access, encryption at rest or sync |
+| iGenomics [@palatnick2020igenomics] | Read alignment and variant calling on iOS | Analysis app; no GA4GH data access or sharing model |
 
 Ferrum Field deliberately **does not** integrate delay-tolerant mesh transport
 in this release. Federated Beacon queries use configurable HTTP
@@ -602,6 +610,96 @@ cd Ferrum-GA4GH-Demo && ./run --with-infra
 Benchmark scope and limitations match SF-TR-2026-001 (@tbl-benchmarks there):
 small synthetic GIAB-style slices, not production WGS.
 
+# Phones and Tablets (Experimental) {#sec-mobile}
+
+Version 1.1.0 of this report adds Android and iOS phones and tablets as
+experimental edge targets [@ferrum_adr039]. The Raspberry Pi 5 remains the one
+supported field board; a phone becomes a candidate target only after a recorded
+run on a physical device.
+
+## Role in the Field Workflow
+
+A phone does not replace the sequencing host. MinKNOW is not available for
+Android or iOS, and Oxford Nanopore asks for a stable internet connection on the
+MinKNOW computer unless an offline setup is agreed with support
+[@ont_minknow_offline]. Basecalling stays on the laptop GPU or the hub. The
+phone is the node **around** sequencing:
+
+1. **Before** — sample identifier, location, time and consent captured at
+   collection, as ferrum-meta records linked to later DRS objects.
+2. **After** — consensus sequences, QC and selected FASTQ received from the
+   MinKNOW laptop over local Wi-Fi, stored encrypted (Crypt4GH) and served
+   through DRS and Beacon.
+3. **Sharing** — the sync queue sends kilobyte-sized results over the mobile
+   network to the hub; raw data stays in the country unless released.
+
+Analysis apps for phones exist: Genopo runs nanopore analysis on
+Android and iGenomics aligns reads on iOS. To our knowledge no published system
+runs a GA4GH data node (DRS, Beacon, Crypt4GH, sync) on a phone; this section
+describes that node, not an analysis pipeline.
+
+## Platform Changes
+
+- **Targets.** `aarch64-linux-android` and `x86_64-linux-android` (NDK,
+  API level 24), `aarch64-apple-ios` and `aarch64-apple-ios-sim`. Rust treats
+  Android as its own `target_os`; memory and power code that matched only
+  `linux` now also matches `android`.
+- **Battery status file.** Android does not let apps read
+  `/sys/class/power_supply`. `[power] status_file` reads a JSON file written by
+  another process (for example `termux-battery-status` or an app), ignores it
+  when older than `status_max_age_secs`, and `[power] thermal_low_power_celsius`
+  enters LowPower at a battery temperature threshold. Emergency mode is never
+  softened by temperature.
+- **In-process embedding.** iOS does not allow a separate server process, so the
+  crate `ferrum-mobile` exposes a C ABI (`ferrum_mobile_start`, `_stop`,
+  `_is_running`). The gateway runs on its own thread with a two-worker Tokio
+  runtime; a start-up error or an emergency shutdown stops the gateway, not the
+  host app. Tablets use the same builds.
+- **Optional S3.** S3 support in `ferrum-storage` became a feature. Phone
+  builds use local files only, which makes the Android binary about 20 % smaller.
+
+## Evidence
+
+@tbl-mobile-ci lists the results of the manual CI runs on Ferrum commit
+`56d0eab`, merged as `c66c065` (Android Edge run 48254236636, iOS Edge run
+48254241130). Each emulator and simulator check starts the edge gateway,
+queries health, DRS and Beacon, ingests a 20 MB object and streams it back
+byte for byte, and reads a battery file reporting 30 % on battery, which the
+gateway resolves to LowPower.
+
+| Check | Result |
+|:---|:---|
+| Android `aarch64` edge binary | 32.5 MB (50 MB budget) |
+| Android `aarch64` without S3 | 26.1 MB; `libferrum_mobile.so` 26.8 MB |
+| Android emulator, Android 10 (API 29), x86_64 | all checks pass; RSS 29.0 MiB |
+| Android emulator, Android 14 (API 34), x86_64 | all checks pass; RSS 20.4 MiB |
+| iOS device binary (`aarch64-apple-ios`) | 34.2 MB, links |
+| iOS Simulator (iOS 26.5) | all checks pass; RSS 20.1 MiB; `ferrum-mobile` starts, stops and restarts in one process |
+
+: Phone and tablet CI results (emulator and simulator only). {#tbl-mobile-ci tbl-colwidths="[45,55]"}
+
+The Android emulator runs the binary as the `shell` user through adb, not inside
+an app sandbox.
+
+## Platform Limits
+
+- **Android.** Since Android 10, apps cannot execute files from their writable
+  data directory; a native program must ship as a `lib*.so` inside the APK
+  [@android10_wx]. From Android 15, `dataSync` foreground services run at most
+  six hours in 24 [@android15_fgs], which is shorter than a sequencing day; an
+  app needs another service type or runs the library in its own process.
+- **iOS.** A local server stops serving shortly after the app leaves the
+  foreground. Ferrum serves while the app is in front; uploads belong in a
+  background `URLSession` owned by the app.
+
+## Not Yet Done
+
+No physical phone or tablet run; no app shell (form, barcode reader, result
+view, Keystore or Keychain storage of keys); no automatic hand-over from the
+MinKNOW laptop; no measurement of battery use over a sequencing day or of
+mobile data cost per sample. These are the conditions for a separate report
+with measurements.
+
 # Security Considerations
 
 - **Encryption** — Crypt4GH at rest on edge; sync pushes encrypted bytes without
@@ -644,9 +742,13 @@ Qualitative observations from development CI (not production load tests):
    Postgres stack; edge uses `ferrum-africa` opt-in profiles.
 4. **Federation scope** — HTTP Beacon peers only; no mesh DTN in this release.
 5. **Outbreak Mode** — Policy mechanism only; ethics and legal basis are operator responsibility.
-6. **Licensing** — Ferrum core is BUSL-1.1; ferrum-meta, HelixTest, ga4gh-infra,
-   and Ferrum GA4GH Demo are Apache-2.0. Consult each repository's `LICENSE`.
+6. **Licensing** — Ferrum is Apache-2.0 from release v0.3.11; earlier releases,
+   including those this report was first written against, were published under
+   BUSL-1.1. ferrum-meta, HelixTest, ga4gh-infra and Ferrum GA4GH Demo are
+   Apache-2.0. Consult each repository's `LICENSE`.
 7. **Certification** — Conformance tests are not GA4GH certification.
+8. **Phones and tablets** — Emulator and simulator evidence only; no physical
+   device run and no app shell (@sec-mobile).
 
 # Future Work
 
@@ -656,6 +758,10 @@ Qualitative observations from development CI (not production load tests):
 - Archive transpiler automation (ferrum-meta → EGA/GHGA submission packages).
 - Delay-tolerant transport research (mesh integration) remains outside this report.
 - Field deployment case studies with operator metrics (post-pilot publication).
+- Phone and tablet runs on physical devices (including a low-cost 4 GB device),
+  battery use over a sequencing day, and mobile data cost per sample.
+- Reading run status and metadata from MinKNOW over its documented API on the
+  local network.
 
 # Conclusion
 
@@ -735,5 +841,6 @@ Nanopore tooling.
 | Version | Date | Summary |
 |:---|:---|:---|
 | 1.0.0 | 2026-06-23 | Initial release — Ferrum Field & Edge architecture |
+| 1.1.0 | 2026-12-09 | Phones and tablets as experimental edge targets (Android, iOS; emulator and simulator CI); related work on phone analysis apps; licence note updated (Ferrum Apache-2.0 from v0.3.11) |
 
 : Document change log. {#tbl-changelog}

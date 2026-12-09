@@ -80,9 +80,17 @@ jobs:
             REPORT="${TAG%%-v*}"
             echo "release_tag=${TAG}" >> "$GITHUB_OUTPUT"
             echo "report_id=${REPORT}" >> "$GITHUB_OUTPUT"
-            if [ "${REPORT}" = "SF-TR-2026-001" ]; then
-              RECORD_ID="${{ vars.ZENODO_RECORD_ID }}"
-              echo "record_id=${RECORD_ID:-20612210}" >> "$GITHUB_OUTPUT"
+            # Latest published Zenodo record of this report, from the catalogue
+            # (the `zenodo:` URL). A report without one is a first publication.
+            # SF-TR-2026-001 keeps its repository-variable override.
+            CATALOG_RECORD="$(awk -v id="${REPORT}" '
+              $1 == "-" && $2 == "id:" { inside = ($3 == id) }
+              inside && $1 == "zenodo:" { gsub(/"/, "", $2); n = split($2, a, "/"); print a[n]; exit }
+            ' publications-index/catalog.yaml)"
+            if [ "${REPORT}" = "SF-TR-2026-001" ] && [ -n "${{ vars.ZENODO_RECORD_ID }}" ]; then
+              echo "record_id=${{ vars.ZENODO_RECORD_ID }}" >> "$GITHUB_OUTPUT"
+            elif [ -n "${CATALOG_RECORD}" ]; then
+              echo "record_id=${CATALOG_RECORD}" >> "$GITHUB_OUTPUT"
             else
               echo "record_id=new" >> "$GITHUB_OUTPUT"
             fi

@@ -61,6 +61,7 @@ Store your Zenodo token as a **repository secret** (not in code):
 Workflow **Zenodo Release Draft** (`.github/workflows/zenodo-release.yml`):
 
 - **On each GitHub Release:** uploads PDF/HTML as a **Zenodo draft** (does **not** publish or mint a new DOI unless you opt in).
+  The draft is a **new version** of the record named by the report's `zenodo:` URL in `publications-index/catalog.yaml`; a report without one gets a first deposit (new concept DOI). For SF-TR-2026-001 the variable `ZENODO_RECORD_ID` still overrides the catalogue.
 - **Manual run:** Actions → Zenodo Release Draft → Run workflow → specify release tag.
 
 ```bash
