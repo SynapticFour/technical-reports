@@ -61,8 +61,8 @@ reports:
       - HelixTest
       - Android
       - iOS
-    doi: "10.5281/zenodo.20812669"
-    zenodo: "https://zenodo.org/records/20812669"
+    doi: "10.5281/zenodo.25003979"
+    zenodo: "https://zenodo.org/records/25003979"
     github_release: "https://github.com/SynapticFour/technical-reports/releases/tag/SF-TR-2026-002-v1.1.0"
     website: "https://synapticfour.com/en/publications/sf-tr-2026-002"
     path: reports/SF-TR-2026-002

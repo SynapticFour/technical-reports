@@ -82,8 +82,8 @@ path = Path("${path}")
 text = path.read_text()
 # publicationsCatalog.ts: id: 'SF-TR-...' block; technicalReports.ts: 'SF-TR-...': { block
 patterns = [
-    rf"id: '${REPORT_ID}'[\\s\\S]*?\\n  \\}}",
-    rf"'${REPORT_ID}': \\{{[\\s\\S]*?\\n  \\}}",
+    rf"id: [\"']${REPORT_ID}[\"'][\\s\\S]*?\\n  \\}}",
+    rf"[\"']${REPORT_ID}[\"']: \\{{[\\s\\S]*?\\n  \\}}",
 ]
 block = None
 for pat in patterns:
@@ -94,9 +94,9 @@ for pat in patterns:
 if not block:
     raise SystemExit(f"Report block not found in {path}")
 section = block.group(0)
-section = re.sub(r"doi: '[^']*'", f"doi: '${DOI}'", section)
+section = re.sub(r"doi: (['\"])[^'\"]*\\1", lambda m: f"doi: {m.group(1)}${DOI}{m.group(1)}", section)
 if "${ZENODO_URL}":
-    section = re.sub(r"zenodo: '[^']*'", f"zenodo: '${ZENODO_URL}'", section)
+    section = re.sub(r"zenodo: (['\"])[^'\"]*\\1", lambda m: f"zenodo: {m.group(1)}${ZENODO_URL}{m.group(1)}", section)
 text = text[: block.start()] + section + text[block.end() :]
 path.write_text(text)
 print(f"Updated {path}")
