@@ -13,8 +13,10 @@ keywords:
   - edge computing
   - offline-first
   - field deployment
+  - Android
+  - iOS
 license: CC-BY-4.0
 repository-code: 'https://github.com/SynapticFour/technical-reports/tree/main/reports/SF-TR-2026-002'
 url: 'https://synapticfour.com/publications/sf-tr-2026-002'
-version: 1.0.0
-date-released: '2026-06-23'
+version: 1.1.0
+date-released: '2026-12-09'

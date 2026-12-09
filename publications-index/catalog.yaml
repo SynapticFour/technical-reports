@@ -41,14 +41,15 @@ reports:
     title: "Ferrum Field & Edge: Offline-First GA4GH Nodes for Resource-Constrained Genomics"
     category: architecture
     status: published
-    version: "1.0.0"
-    date: "2026-06-23"
+    version: "1.1.0"
+    date: "2026-12-09"
     authors:
       - Synaptic Four
     abstract: >
       Documents Ferrum Field & Edge: embedded GA4GH runtime on SQLite and local storage,
       offline ferrum-meta validation, bandwidth-adaptive sync to connected hubs, long-offline
-      authentication, residency audit chains, and pathogen surveillance workflows. Companion
+      authentication, residency audit chains, and pathogen surveillance workflows. Version 1.1.0 adds
+      Android and iOS phones and tablets as experimental edge targets. Companion
       to SF-TR-2026-001.
     keywords:
       - GA4GH
@@ -58,9 +59,11 @@ reports:
       - offline-first
       - ferrum-meta
       - HelixTest
+      - Android
+      - iOS
     doi: "10.5281/zenodo.20812669"
     zenodo: "https://zenodo.org/records/20812669"
-    github_release: "https://github.com/SynapticFour/technical-reports/releases/tag/SF-TR-2026-002-v1.0.0"
+    github_release: "https://github.com/SynapticFour/technical-reports/releases/tag/SF-TR-2026-002-v1.1.0"
     website: "https://synapticfour.com/en/publications/sf-tr-2026-002"
     path: reports/SF-TR-2026-002
     formats:
