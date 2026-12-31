@@ -8,7 +8,7 @@ The catalogue in [publications-index/catalog.yaml](../publications-index/catalog
 
 | Report | Version in the catalogue | Website page |
 |--------|--------------------------|--------------|
-| SF-TR-2026-001 | 1.0.3 | [https://synapticfour.com/en/publications/sf-tr-2026-001/](https://synapticfour.com/en/publications/sf-tr-2026-001/) |
+| SF-TR-2026-001 | 1.1.1 | [https://synapticfour.com/en/publications/sf-tr-2026-001/](https://synapticfour.com/en/publications/sf-tr-2026-001/) |
 | SF-TR-2026-002 | 1.0.0 | [https://synapticfour.com/en/publications/sf-tr-2026-002/](https://synapticfour.com/en/publications/sf-tr-2026-002/) |
 
 German and French pages use the same path under `/de/` and `/fr/`.

@@ -60,6 +60,7 @@ format:
 
   # ── HTML (website / GitHub Pages) ────────────────────────────────────
   html:
+    embed-resources: true   # one file: the figure is missing otherwise
     toc: true
     toc-depth: 3
     toc-title: "Contents"

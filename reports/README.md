@@ -35,7 +35,7 @@ See [publications-index/catalog.yaml](../publications-index/catalog.yaml) for th
 
 | ID | Title | Status | Version | Website |
 |----|-------|--------|---------|---------|
-| [SF-TR-2026-001](SF-TR-2026-001/) | Ferrum Architecture: A GA4GH-Native Genomics Platform | published | 1.0.3 | [English page](https://synapticfour.com/en/publications/sf-tr-2026-001/) |
+| [SF-TR-2026-001](SF-TR-2026-001/) | Ferrum Architecture: A GA4GH-Native Genomics Platform | published | 1.1.1 | [English page](https://synapticfour.com/en/publications/sf-tr-2026-001/) |
 | [SF-TR-2026-002](SF-TR-2026-002/) | Ferrum Field & Edge: Offline-First GA4GH Nodes | published | 1.0.0 | [English page](https://synapticfour.com/en/publications/sf-tr-2026-002/) |
 
 German and French pages use the same path under `/de/` and `/fr/`. The catalogue field is `website` in [publications-index/catalog.yaml](../publications-index/catalog.yaml).
