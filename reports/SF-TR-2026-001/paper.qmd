@@ -1,6 +1,6 @@
 ---
 title: "Ferrum Architecture: A GA4GH-Native Genomics Platform"
-subtitle: "Synaptic Four Technical Report SF-TR-2026-001"
+subtitle: "Synaptic Four Technical Report SF-TR-2026-001 · Version 1.1.0"
 
 author:
   - name: Synaptic Four
@@ -8,11 +8,11 @@ author:
     email: contact@synapticfour.com
     url: https://synapticfour.com
 
-date: "2026-06-09"
+date: "2026-12-31"
 date-format: "D MMMM YYYY"
 
 # Report metadata (custom fields — used by website templates)
-version: "1.0.3"
+version: "1.1.0"
 report-id: SF-TR-2026-001
 report-category: architecture
 series: "Synaptic Four Technical Reports"
@@ -34,24 +34,24 @@ abstract: |
   Ferrum implements a broad set of Global Alliance for Genomics and Health (GA4GH)
   APIs in one composable, on-premises-first runtime. This technical report documents
   motivation, system architecture, Crypt4GH integration, multi-engine workflow
-  execution, validation with the independent HelixTest conformance suite, and
-  reproducible benchmarks via the Apache-2.0 Ferrum GA4GH Demo. It also explains
-  how Synaptic Four uses AI-assisted engineering transparently — as acceleration,
-  not a substitute for engineering judgement.
+  execution, testing with our own HelixTest suite, and a reproducible laptop
+  demonstration. Version 1.1.0 describes Ferrum v0.5.22, corrects statements of
+  earlier versions that were wrong or have become outdated (Appendix C), and
+  adds provenance, signed run records and the use of files in place.
 
 license: "CC BY 4.0"
 
 # DOI is assigned on Zenodo upload; set here once available
-doi: "10.5281/zenodo.20628103"
-zenodo: "https://zenodo.org/records/20628103"
-github-release: "https://github.com/SynapticFour/Ferrum/releases"
+doi: "10.5281/zenodo.20612209"
+zenodo: "https://doi.org/10.5281/zenodo.20612209"
+github-release: "https://github.com/SynapticFour/technical-reports/releases/tag/SF-TR-2026-001-v1.1.0"
 
 citation:
   type: report
   publisher: Synaptic Four
-  doi: "10.5281/zenodo.20628103"
-  url: "https://zenodo.org/records/20628103"
-  issued: 2026-06-10
+  doi: "10.5281/zenodo.20612209"
+  url: "https://doi.org/10.5281/zenodo.20612209"
+  issued: 2026-12-31
 
 bibliography: references.bib
 csl: ../../csl/ieee.csl   # IEEE numeric style; adjust path to repo root
@@ -116,7 +116,7 @@ format:
         \fancyhf{}
         \fancyhead[L]{\small\color{gray}Synaptic Four · SF-TR-2026-001}
         \fancyhead[R]{\small\color{ferrumteal}\textbf{TECHNICAL REPORT}}
-        \fancyfoot[L]{\small\color{gray}DOI: 10.5281/zenodo.20628103 · CC BY 4.0}
+        \fancyfoot[L]{\small\color{gray}DOI: 10.5281/zenodo.20612209 · CC BY 4.0}
         \fancyfoot[R]{\small\color{gray}Page \thepage\ of \pageref{LastPage}}
         \renewcommand{\headrulewidth}{0.4pt}
         \renewcommand{\footrulewidth}{0.4pt}
@@ -127,23 +127,28 @@ format:
 
 Ferrum is an integrated, on-premises-first runtime that composes a broad set of
 GA4GH APIs — TRS, DRS, WES, TES, htsget, Beacon, Passports, and Crypt4GH —
-behind a unified Rust gateway with shared authentication. Synaptic Four built
-Ferrum because cross-service, reproducible GA4GH stacks are rare in production
-despite strong individual component implementations.
+behind a unified Rust gateway with shared authentication. Strong implementations
+of the single standards exist. Synaptic Four built Ferrum to run them together.
+
+This version describes Ferrum v0.5.22 (31 December 2026). Several statements in
+versions 1.0.0 to 1.0.3 no longer hold, and a few were wrong. Appendix C lists each of
+them. Please do not cite the earlier versions for licensing, schedulers,
+encryption defaults or performance.
 
 This report is intended for data architects, genomics platform engineers, and
 standards implementers evaluating integrated GA4GH infrastructure. Principal
 contributions include:
 
 1. A documented architecture for selective deployment of GA4GH services.
-2. Crypt4GH integration at the DRS layer with O(1) header re-wrapping.
-3. Multi-engine WES execution via Cromwell, Nextflow, CWL, and Snakemake.
-4. Continuous cross-service validation through HelixTest.
-5. Reproducible benchmark artefacts from the Ferrum GA4GH Demo.
+2. Crypt4GH at the DRS layer, on by default for uploads, with header-only
+   re-wrapping for each recipient.
+3. WES execution of WDL, Nextflow, CWL, and Snakemake workflows.
+4. A provenance graph, and signed run records by a separate program.
+5. A reproducible laptop demonstration of the services working together.
 
-Benchmark scope is intentionally modest — small synthetic-style genomic slices
-with stated repetition counts. Results are a technical conformance and
-performance signal, not official GA4GH certification.
+The timing results in this report come from a very small demonstration and say
+nothing about real workloads. HelixTest works against any GA4GH server and is
+written by the same company as Ferrum. Its results are a technical signal, not a GA4GH certification.
 
 ---
 
@@ -184,7 +189,7 @@ authorisation. @tbl-ga4gh-apis summarises the services addressed in Ferrum.
 | **htsget** | Partial read retrieval from BAM/CRAM/VCF sequencing files |
 | **Beacon** | Variant existence queries |
 | **Passports** | Authorisation and data access policies (OIDC-based) |
-| **Crypt4GH** | Encrypted genomics data exchange; O(1) header re-wrapping [@crypt4gh2020] |
+| **Crypt4GH** | Encrypted genomics files; header re-wrapping for each recipient [@crypt4gh2020; @senf2021crypt4gh] |
 
 : GA4GH APIs implemented in Ferrum. {#tbl-ga4gh-apis tbl-colwidths="[18,82]"}
 
@@ -212,12 +217,14 @@ Research and clinical genomics teams need:
    [@crypt4gh2020] without breaking DRS access patterns [@drs2021v1].
 4. **Reproducible validation** that any operator can run independently
    [@helixtest2026].
-5. **Honest performance claims** with documented dataset scope and limitations,
+5. **Traceability** — which run read which data, with which software, in a form
+   that somebody else can check later.
+6. **Honest performance claims** with documented dataset scope and limitations,
    aligned with FAIR data practice [@wilkinson2016fair].
 
 Existing component implementations — TESK, Funnel, cwl-WES, WESkit, GA4GH
 Starter Kit pieces, Galaxy integrations — address individual standards well. The
-gap is a focused integration point combining TRS + DRS + WES + TES + htsget +
+aim here is a focused integration point combining TRS + DRS + WES + TES + htsget +
 Beacon + Passports + Crypt4GH in one runtime with a unified gateway and
 continuous cross-service tests.
 
@@ -232,32 +239,41 @@ Strong open-source implementations exist across the GA4GH ecosystem:
 
 Ferrum does not replace these projects. It targets organisations needing a
 composable, on-premises-first runtime that exercises the standards together.
-Ferrum Lab Kit (BUSL-1.1) provides an opinionated on-ramp for laboratories,
-ELIXIR node candidates, and GDI-style footprints.
+Ferrum Lab Kit (Apache-2.0) provides an opinionated on-ramp for laboratories.
 
-Independent validation is provided by **HelixTest** (Apache-2.0)
-[@helixtest2026], maintained by Synaptic Four and reusable against any
-GA4GH-compatible platform.
+Conformance checks come from **HelixTest** (Apache-2.0) [@helixtest2026], a
+standalone tool that tests GA4GH APIs over HTTP, whoever wrote the server. It
+needs nothing from Ferrum and can be run by anybody against any implementation.
+For Ferrum it shows that the tested parts of the APIs answer as the
+specifications say. HelixTest is maintained by Synaptic Four as well, so this is
+a check that others can repeat, and not an assessment by a third party. There has
+been none so far.
 
 # System Architecture
 
 ## High-Level Design
 
 Services are composed behind a single **ferrum-gateway** (Rust, async Tokio)
-[@ferrum2026]. Metadata resides in PostgreSQL; objects in S3-compatible storage
-(MinIO, cloud S3, POSIX, OpenDAL-backed backends). The gateway routes requests
-to enabled GA4GH services; operators run only the services required for their
-footprint.
+[@ferrum2026]. The full gateway keeps its metadata in PostgreSQL and its objects
+in S3-compatible storage or on a local file system. The edge build needs neither
+PostgreSQL nor an object store: it uses SQLite and local files, and serves DRS,
+Beacon, htsget and Crypt4GH only. The gateway routes requests to enabled GA4GH
+services; operators run only the services required for their footprint.
+
+Paths under `/ga4gh/` follow the published specifications. What is Ferrum's own,
+such as ingest and dataset administration, is under `/api/v1/`.
 
 @fig-dataplane illustrates the logical data-plane flow in the Ferrum GA4GH Demo
 stack.
 
-![Ferrum GA4GH Demo data plane — logical flow. Arrows represent the direction of API calls. Numbers correspond to the walk-through in @sec-dataplane-walkthrough.](figures/fig-dataplane.png){#fig-dataplane width=95% fig-pos="H"}
+![Ferrum GA4GH Demo data plane — logical flow. Arrows represent the direction of API calls. Numbers correspond to the walk-through in @sec-dataplane-walkthrough.](figures/fig-dataplane.png){#fig-dataplane width=72% fig-pos="H"}
 
 ## Gateway and Service Composition
 
-The gateway authenticates every incoming request and routes it to the
-appropriate GA4GH service. Deployment is **selective**: operators enable only
+The gateway checks the token of an incoming request, if there is one, and routes
+the request to the appropriate GA4GH service. Whether a token is required is a
+setting: with `require_auth`, changes and access to bound objects need one, and
+`require_passport_for_bytes` extends this to the bytes of every object. Deployment is **selective**: operators enable only
 the services their footprint requires via Docker Compose profiles and feature
 flags. This limits attack surface and resource consumption.
 
@@ -265,35 +281,67 @@ flags. This limits attack surface and resource consumption.
 
 A full demonstration run proceeds in eight steps:
 
-1. **Ingest** — `POST /ga4gh/drs/v1/ingest/file` submits objects as multipart
-   form data. The DRS service stores bytes in the S3-compatible backend and
-   writes metadata to PostgreSQL.
+1. **Ingest** — `POST /api/v1/drs/ingest/file` submits objects as multipart
+   form data. The DRS specification defines no upload, so this path is Ferrum's
+   own. The DRS service stores the bytes, encrypted by default, and writes
+   metadata to PostgreSQL.
 2. **Gateway routing** — ferrum-gateway authenticates the request and dispatches
    to the target service.
-3. **Object access** — `GET /ga4gh/drs/v1/objects/{id}/stream` delivers bytes;
-   Crypt4GH profiles optionally encrypt at rest and re-wrap headers
-   per-requester.
-4. **Tool resolution** — TRS resolves workflow and tool descriptors, including
-   Dockstore `ga4gh/trs/v2` integration.
+3. **Object access** — `GET /ga4gh/drs/v1/objects/{id}` describes the object and
+   names its access methods. The bytes come from Ferrum's stream path, decrypted
+   or re-wrapped for the requester's own key.
+4. **Tool resolution** — TRS resolves workflow and tool descriptors. The
+   demonstration also looks up a descriptor at Dockstore. It fetches that
+   workflow and does not run it.
 5. **Workflow execution** — WES receives `POST /runs` and submits a workflow
    run.
-6. **Task dispatch** — TES dispatches compute tasks to the configured engine
-   (Cromwell, Nextflow, CWL, Snakemake).
+6. **Task dispatch** — WES hands the run to TES as a task that starts the
+   workflow engine in a container.
 7. **Container execution** — The engine invokes GATK via the Docker socket.
 8. **Result storage** — Outputs are written to the object store; benchmark
    artefacts are emitted to `results/`.
 
 ## Crypt4GH Integration
 
-Crypt4GH is integrated at the DRS layer with three operational modes:
+Crypt4GH is integrated at the DRS layer:
 
-- **At-rest encryption** — Objects ingested with `encrypt=true` are stored
-  encrypted; ferrum-gateway decrypts transparently on `/stream`.
-- **O(1) header re-wrapping** — Per-requester delivery via
-  `X-Crypt4GH-Public-Key` rewrites only the 64-byte Crypt4GH header; the
-  encrypted body is never re-processed.
-- **Passport-gated re-wrap** — Re-wrap operations require Passport/OIDC-style
-  authentication in stock Ferrum, preventing unauthorised key substitution.
+- **At rest, by default** — Since v0.3.23 uploads are stored as Crypt4GH,
+  encrypted to a key of the node, unless the client or the operator turns this
+  off. Tools that expect ordinary bytes read through a stream that decrypts on
+  the way, so a workflow does not have to know.
+- **Header-only re-wrapping** — With the header `X-Crypt4GH-Public-Key` a
+  requester gets a file for the own key. Only the Crypt4GH header is rewritten.
+  The encrypted body is copied as it is, whatever its size.
+- **Access** — Decryption and re-wrapping follow the same access rules as the
+  object itself.
+
+The node makes its key at the first start and keeps it in a file. Without a
+setting this file is in the folder of the objects. That protects a single copied
+object. It does not protect against somebody who takes the whole disk. From
+v0.5.22 on the gateway warns about this at every start. Hardware key stores are
+not supported yet.
+
+## Files Used in Place
+
+Files that are already on a server can be registered where they are. Ferrum then
+serves them through DRS and copies nothing. It remembers size and date and
+refuses to serve a file that has changed since. Registered files stay as they
+are: they are **not** encrypted by Ferrum. A file is either encrypted by Ferrum
+or used in place.
+
+## Provenance and Signed Run Records
+
+With PostgreSQL the gateway keeps a graph of which run read and wrote which
+object, and how each object arrived. It can be queried and exported as RO-Crate.
+An administrator of the database can change it.
+
+For a record that others can check, a separate program is used: HELIOS
+(Apache-2.0) reads each finished run through the WES API and writes one signed
+report with checksums of inputs and results, workflow files, engine version and
+container digests. The workflow is not changed. A later change to a report is
+noticed, not prevented. Whoever holds the private key can sign a new report, and
+the time is that of the machine. Engine version and containers are known for WDL
+with miniwdl, Nextflow and Snakemake, and not yet for CWL and Cromwell.
 
 # Implementation
 
@@ -304,18 +352,22 @@ Crypt4GH is integrated at the DRS layer with three operational modes:
 | Component | Technology |
 |:---|:---|
 | Gateway | Rust (async Tokio) |
-| Metadata store | PostgreSQL |
-| Object storage | MinIO · AWS S3 · POSIX · OpenDAL backends |
-| Workflow engines | Cromwell (WDL) · Nextflow · CWL · Snakemake |
-| HPC schedulers | SLURM · LSF (on-premises) |
-| Authentication | Keycloak / OIDC (GA4GH Passports) |
+| Metadata store | PostgreSQL; SQLite in the edge build |
+| Object storage | S3-compatible (tested with SeaweedFS and Garage) · local files |
+| Workflow engines | Cromwell or miniwdl (WDL) · Nextflow · cwltool (CWL) · Snakemake |
+| HPC schedulers | Slurm. LSF is not implemented |
+| Authentication | OIDC, GA4GH Passports; Keycloak in the demonstration |
 
 : Ferrum technology stack. {#tbl-tech-stack tbl-colwidths="[28,72]"}
 
 ## WES → TES Execution
 
-WES backends route workflow runs to TES with engine-specific launch
-configurations:
+With a TES configured, WES hands the run to it with an engine-specific launch
+configuration. The published images contain no workflow engine. Without TES the
+engine has to be installed next to the gateway, and WES starts it there or
+through Slurm. `service-info` lists only what a node can run.
+
+Over TES:
 
 - **WDL** — Cromwell via TES Docker backend with host-mounted work directories.
 - **Nextflow** — `nextflow run` with Docker enabled; NF 24+ configuration
@@ -331,28 +383,24 @@ executor images. Full reference:
 The [Ferrum GA4GH Demo](https://github.com/SynapticFour/Ferrum-GA4GH-Demo)
 (Apache-2.0) [@ferrum_demo2026] provides a reproducible end-to-end stack:
 
-- **Dataset** — GIAB-style synthetic subset; GRCh37 chr22:1700–2300 window for
-  controlled, fast iteration.
+- **Dataset** — GIAB-style synthetic subset; GRCh37 chr22:1700–2300, a window of
+  600 bases.
 - **DRS micro-benchmarks** — `scripts/drs_micro_benchmark.py`; object ingest
   and `/stream` latency.
 - **Macro comparison** — plain vs Crypt4GH-at-rest ingest, full pipeline
   end-to-end.
-- **Scientific validation** — hap.py precision / recall / F1 metrics confirming
-  genomic equivalence.
-- **Machine-readable artefacts** — `benchmark.json`, `drs_micro.json`,
-  `engine_compare.json` in `results/`.
+- **Smoke test of the result** — hap.py runs on that window. It shows that the
+  pipeline ran through, not that variant calling is correct on a genome.
+- **Machine-readable artefacts** in `results/` — `benchmark.json`,
+  `drs_micro.json` and `engine_compare.json`.
 
 # Deployment
 
 ## Selective Service Deployment
 
 Operators activate only the GA4GH services their use case requires. Ferrum Lab
-Kit (BUSL-1.1) provides an opinionated Docker Compose stack designed as an
-on-ramp for:
-
-- Research and clinical laboratories.
-- ELIXIR node candidates.
-- GDI-style national infrastructure footprints.
+Kit (Apache-2.0) provides an opinionated Docker Compose stack as an on-ramp for
+laboratories. There is no clinical pilot deployment so far.
 
 ## Resource Planning
 
@@ -361,10 +409,10 @@ on-ramp for:
 | Profile | RAM | Disk | Notes |
 |:---|:---|:---|:---|
 | Demo subset | 8–12 GB | ~5–15 GB | Synthetic GIAB-style slice |
-| Macro + Crypt4GH | 8–12 GB | + encrypted objects | ~2× pipeline time vs plain |
+| Macro + Crypt4GH | 8–12 GB | + encrypted objects | ~2× the time of plain files on this tiny data set; not representative |
 | Production WGS | 32–64 GB+ | 200 GB–1 TB+ | Not demonstrated; estimate only |
 
-: Demo reference resource planning. {#tbl-resources}
+: Demo reference resource planning. {#tbl-resources tbl-colwidths="[20,14,20,46]"}
 
 ## Reproducibility
 
@@ -375,14 +423,16 @@ faster iteration by skipping volume teardown between runs.
 
 # Security Considerations
 
-- **Authentication** — Passports/OIDC via Keycloak; ferrum-gateway enforces
-  authentication on all sensitive operations including Crypt4GH re-wrap.
-- **Encryption** — Crypt4GH at-rest and in-transit profiles; keys are managed
-  outside the gateway, per deployment.
+- **Authentication** — Passports/OIDC. Demonstration stacks run without sign-in
+  and are not a template for real data.
+- **Encryption** — Crypt4GH at rest by default for uploads. The gateway makes and
+  uses the node key. Operators should keep it on another disk than the data, and
+  back it up.
 - **Least privilege** — Selective service deployment minimises the exposed API
   surface area.
-- **Audit** — HelixTest exercises authentication flows in CI; production audit
-  logging is deployment-specific and out of scope here.
+- **Audit** — Reads of objects are written to a table in the database. Arrivals
+  and security events go to a separate log whose entries are chained by hash, so
+  a changed entry is noticed there.
 
 ::: {.callout-important}
 This report does not constitute a formal security audit. Deployment-specific
@@ -391,9 +441,10 @@ threat models should be developed for any regulated or clinical environment.
 
 # Performance Considerations
 
-Benchmarks are drawn from the Ferrum GA4GH Demo run of 2026-05-08 using the WDL
-engine (Cromwell). All metrics reflect the synthetic GIAB-style chr22 subset
-described in @sec-demo.
+The table is kept from the first version as a record. It is drawn from a run of
+the demonstration on 2026-05-08, with six files of 5.4 KiB in total. It must not
+be used to judge Ferrum's speed. Measurements with real workflows are planned as
+a separate report.
 
 | Metric | Value |
 |:---|:---|
@@ -416,34 +467,38 @@ whole-genome production workloads without independent measurement at scale.
 # Limitations
 
 1. **Benchmark scope** — Demo uses small synthetic genomic slices, not
-   production-scale WGS. Larger GIAB subsets are planned (see @sec-future).
+   production-scale WGS. Real workflows follow in a separate report (see
+   @sec-future).
 2. **Certification** — HelixTest results are a technical conformance signal, not
    official GA4GH certification.
-3. **Licensing** — Ferrum core is BUSL-1.1; HelixTest and Ferrum GA4GH Demo are
-   Apache-2.0. Licensing terms vary by repository; consult each repository's
-   `LICENSE` file.
-4. **Cloud-native features** — Ferrum prioritises on-premises deployment;
+3. **No outside assessment** — Ferrum, HelixTest and HELIOS come from the same
+   company. The checks can be repeated by anybody, and nobody else has published
+   one yet.
+4. **Licensing** — All repositories named here are Apache-2.0. Ferrum was
+   published under BUSL-1.1 up to v0.3.10.
+5. **Encrypted or in place** — Files that are registered in place are not
+   encrypted.
+6. **Cloud-native features** — Ferrum prioritises on-premises deployment;
    managed-cloud patterns are not the primary focus.
-5. **Single-vendor auth** — Stock demo uses Keycloak; other IdP integrations are
+7. **Single-vendor auth** — Stock demo uses Keycloak; other IdP integrations are
    deployment-specific.
 
 # Future Work {#sec-future}
 
-- Expand benchmark coverage to larger GIAB subsets with published dataset
-  profiles and extended repetition counts.
-- Upstream gateway patches from the demo overlay (TES backend selection, work
-  directory routing).
-- Additional WES engine profiles and HPC scheduler integrations (PBS, OAR).
-- Field and edge deployment patterns (see companion SF-TR-2026-002).
+- A separate report on unchanged published workflows with encrypted data and
+  signed run records, with real measurements.
+- HPC schedulers other than Slurm.
+- Hardware key stores for the node key.
+- Field and edge deployment is covered in the companion SF-TR-2026-002.
 - Formal security audit for regulated clinical deployment footprints.
 
 # Conclusion
 
 A small team can deliver a unified GA4GH-oriented runtime when standards, tests,
 and honest scope are treated as first-class engineering concerns. Ferrum combines
-broad API coverage, selective deployment, Crypt4GH integration, and multi-engine
-execution in one composable runtime. HelixTest and the Ferrum GA4GH Demo make
-architectural claims independently verifiable.
+broad API coverage, selective deployment, encryption by default, provenance and
+multi-engine execution in one composable runtime. All parts are open source, so
+anybody can repeat the checks.
 
 Synaptic Four welcomes collaboration, deployment partnerships, and research
 contact at [contact@synapticfour.com](mailto:contact@synapticfour.com).
@@ -452,8 +507,9 @@ contact at [contact@synapticfour.com](mailto:contact@synapticfour.com).
 
 The GA4GH community and contributors to TESK, Funnel, cwl-WES, WESkit, the
 GA4GH Starter Kit, Galaxy, and related projects. GIAB reference materials for
-benchmark subsets. Open-source maintainers of Rust, PostgreSQL, MinIO, Cromwell,
-Nextflow, and GATK.
+benchmark subsets. Open-source maintainers of Rust, PostgreSQL, SeaweedFS,
+Cromwell, miniwdl, Nextflow, and GATK. AI-assisted tools were used to write code
+and text. Synaptic Four is responsible for both.
 
 # References {.unnumbered}
 
@@ -466,12 +522,13 @@ Nextflow, and GATK.
 
 | Repository | License | Role |
 |:---|:---|:---|
-| [Ferrum](https://github.com/SynapticFour/Ferrum) | BUSL-1.1 | Core GA4GH runtime (gateway + services) |
+| [Ferrum](https://github.com/SynapticFour/Ferrum) | Apache-2.0 | Core GA4GH runtime (gateway + services) |
 | [Ferrum GA4GH Demo](https://github.com/SynapticFour/Ferrum-GA4GH-Demo) | Apache-2.0 | Reproducible end-to-end benchmark stack |
-| [HelixTest](https://github.com/SynapticFour/HelixTest) | Apache-2.0 | Independent GA4GH conformance test suite |
-| [Ferrum Lab Kit](https://github.com/SynapticFour/Ferrum-Lab-Kit) | BUSL-1.1 | Opinionated lab / ELIXIR node on-ramp |
+| [HelixTest](https://github.com/SynapticFour/HelixTest) | Apache-2.0 | GA4GH conformance test suite by Synaptic Four |
+| [Ferrum Lab Kit](https://github.com/SynapticFour/Ferrum-Lab-Kit) | Apache-2.0 | Opinionated on-ramp for laboratories |
+| [HELIOS](https://github.com/SynapticFour/HELIOS) | Apache-2.0 | Signed run records |
 
-: Related repositories and licenses. {#tbl-repos}
+: Related repositories and licenses. {#tbl-repos tbl-colwidths="[28,16,56]"}
 
 ## Appendix B — Glossary {.unnumbered}
 
@@ -482,14 +539,13 @@ Nextflow, and GATK.
 | TES | Task Execution Service (GA4GH v1) |
 | TRS | Tool Registry Service (GA4GH v2) |
 | htsget | HTTP-based protocol for partial retrieval from BAM/CRAM/VCF files |
-| Crypt4GH | GA4GH encrypted genomics file format; supports O(1) header re-wrapping |
-| HelixTest | Independent GA4GH conformance test suite (Apache-2.0, Synaptic Four) |
+| Crypt4GH | GA4GH encrypted genomics file format; the header can be re-wrapped for another recipient without touching the body |
+| HelixTest | Standalone GA4GH conformance test suite for any implementation (Apache-2.0, Synaptic Four) |
 | GIAB | Genome in a Bottle — NIST reference material used for benchmark subsets |
-| BUSL-1.1 | Business Source License 1.1 — converts to Apache-2.0 after change date |
+| BUSL-1.1 | Business Source License 1.1 — licence of Ferrum up to v0.3.10 |
 | OIDC | OpenID Connect — identity layer used for GA4GH Passports |
-| OpenDAL | Apache OpenDAL — unified data access layer supporting S3, POSIX, and more |
 
-: Glossary of terms and abbreviations. {#tbl-glossary}
+: Glossary of terms and abbreviations. {#tbl-glossary tbl-colwidths="[16,84]"}
 
 ## Appendix C — Change Log {.unnumbered}
 
@@ -499,8 +555,26 @@ Nextflow, and GATK.
 | 1.0.1 | 2026-06-09 | PDF layout fixes; inline citations; PDF-safe architecture figure |
 | 1.0.2 | 2026-06-10 | Expanded report content and bibliography (GitHub release only) |
 | 1.0.3 | 2026-06-10 | Architecture diagram via pre-rendered Mermaid PNG; crossref fixes |
+| 1.1.0 | 2026-12-31 | Corrections, see below; describes Ferrum v0.5.22; new sections on files used in place, provenance and signed run records |
 
-: Document change log. {#tbl-changelog}
+: Document change log. {#tbl-changelog tbl-colwidths="[12,18,70]"}
+
+**Corrected or updated in 1.1.0**
+
+| Versions 1.0.0 to 1.0.3 said | Correct |
+|:---|:---|
+| Ferrum and Lab Kit are licensed under BUSL-1.1 | True up to Ferrum v0.3.10. Apache-2.0 since v0.3.11 (20 November 2026) |
+| Slurm **and LSF** are supported | LSF was never implemented |
+| HelixTest provides independent validation | It is a standalone tool that works against any GA4GH server. It is written by the same company, so its results for Ferrum are not a third-party assessment |
+| Re-wrapping rewrites "only the 64-byte Crypt4GH header" | Only the header, but it is longer: 124 bytes for one recipient |
+| Encryption at rest has to be requested (`encrypt=true`) | Was true then. Since v0.3.23 (9 December 2026) uploads are encrypted by default, and it can be turned off |
+| Keys are managed outside the gateway | The gateway makes and uses the node key |
+| hap.py results confirm genomic equivalence | They come from a window of 600 bases and are a smoke test only |
+| Files are uploaded under `/ga4gh/drs/v1/ingest/file` | `/api/v1/drs/ingest/file`; the DRS specification has no upload |
+| The gateway authenticates every request | Depends on the settings, see the section on the gateway |
+| The abstract announced an explanation of AI-assisted engineering | The report never contained one. A sentence is now in the acknowledgements |
+
+: Corrections to earlier versions. {#tbl-corrections tbl-colwidths="[45,55]"}
 
 ## Appendix D — Relationship to Web White Paper {.unnumbered}
 
