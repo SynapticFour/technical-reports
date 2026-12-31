@@ -1,6 +1,6 @@
 # SF-TR-2026-001 — Ferrum Architecture
 
-Ferrum Architecture: A GA4GH-Native Genomics Platform. Version 1.0.3 in this directory's front matter and in the catalogue.
+Ferrum Architecture: A GA4GH-Native Genomics Platform. Version 1.1.1 in this directory's front matter and in the catalogue.
 
 Companion: [SF-TR-2026-002](../SF-TR-2026-002/).
 
@@ -19,4 +19,4 @@ quarto render paper.qmd
 
 ## Release
 
-The published release is tag `SF-TR-2026-001-v1.0.3`. DOI `10.5281/zenodo.20628103`. Follow [docs/workflow.md](../../docs/workflow.md) for a later revision. Do not copy the report template onto this directory.
+The published release is tag `SF-TR-2026-001-v1.1.1`. DOI `10.5281/zenodo.25839983`. Follow [docs/workflow.md](../../docs/workflow.md) for a later revision. Do not copy the report template onto this directory.
