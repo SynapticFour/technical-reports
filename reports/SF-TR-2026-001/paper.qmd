@@ -1,6 +1,6 @@
 ---
 title: "Ferrum Architecture: A GA4GH-Native Genomics Platform"
-subtitle: "Synaptic Four Technical Report SF-TR-2026-001 · Version 1.1.1"
+subtitle: "Synaptic Four Technical Report SF-TR-2026-001 · Version 1.1.2"
 
 author:
   - name: Synaptic Four
@@ -12,7 +12,7 @@ date: "2026-12-31"
 date-format: "D MMMM YYYY"
 
 # Report metadata (custom fields — used by website templates)
-version: "1.1.1"
+version: "1.1.2"
 report-id: SF-TR-2026-001
 report-category: architecture
 series: "Synaptic Four Technical Reports"
@@ -44,7 +44,7 @@ license: "CC BY 4.0"
 # DOI is assigned on Zenodo upload; set here once available
 doi: "10.5281/zenodo.20612209"
 zenodo: "https://doi.org/10.5281/zenodo.20612209"
-github-release: "https://github.com/SynapticFour/technical-reports/releases/tag/SF-TR-2026-001-v1.1.1"
+github-release: "https://github.com/SynapticFour/technical-reports/releases/tag/SF-TR-2026-001-v1.1.2"
 
 citation:
   type: report
@@ -391,7 +391,7 @@ The [Ferrum GA4GH Demo](https://github.com/SynapticFour/Ferrum-GA4GH-Demo)
 - **Macro comparison** — plain vs Crypt4GH-at-rest ingest, full pipeline
   end-to-end.
 - **Smoke test of the result** — hap.py runs on that window. It shows that the
-  pipeline ran through, not that variant calling is correct on a genome.
+  pipeline ran through, not that variant calling is correct.
 - **Machine-readable artefacts** in `results/` — `benchmark.json`,
   `drs_micro.json` and `engine_compare.json`.
 
@@ -452,11 +452,17 @@ a separate report.
 | Pipeline wall time — WDL / Cromwell | 199 s |
 | Pipeline wall time — Nextflow | 30 s (separate pass) |
 | DRS `/stream` plain — median latency | ~4.5 ms (n = 3) |
-| hap.py precision / recall / F1 | 1.0 / 1.0 / 1.0 |
+| hap.py precision / recall / F1 | withdrawn, see below |
 | Input dataset | Synthetic subset · chr22:1700–2300 (GRCh37) |
 | Total ingest size | ~5.4 KiB (six DRS objects) |
 
 : Benchmark results — Ferrum GA4GH Demo, 2026-05-08, WDL engine. {#tbl-benchmarks}
+
+Earlier versions of this report gave precision, recall and F1 of 1.0. **These
+values are withdrawn.** The variant caller had been given the true variants as
+input (`--alleles`), so the result could not be anything else. They say nothing
+about correctness. The demonstration no longer does this, and on so small a
+window it may find no variant at all.
 
 ::: {.callout-warning}
 **Limitations.** Medians based on n = 3 repetitions over small synthetic slices.
@@ -558,10 +564,11 @@ and text. Synaptic Four is responsible for both.
 | 1.0.3 | 2026-06-10 | Architecture diagram via pre-rendered Mermaid PNG; crossref fixes |
 | 1.1.0 | 2026-12-31 | Corrections, see below; describes Ferrum v0.5.22; new sections on files used in place, provenance and signed run records (GitHub release only) |
 | 1.1.1 | 2026-12-31 | Labels in Figure 1 fixed; no change to the text |
+| 1.1.2 | 2026-12-31 | Withdrew precision, recall and F1 of the old demonstration run |
 
 : Document change log. {#tbl-changelog tbl-colwidths="[12,18,70]"}
 
-**Corrected or updated in 1.1.0**
+**Corrected or updated since 1.0.3**
 
 | Versions 1.0.0 to 1.0.3 said | Correct |
 |:---|:---|
@@ -571,7 +578,7 @@ and text. Synaptic Four is responsible for both.
 | Re-wrapping rewrites "only the 64-byte Crypt4GH header" | Only the header, but it is longer: 124 bytes for one recipient |
 | Encryption at rest has to be requested (`encrypt=true`) | Was true then. Since v0.3.23 (9 December 2026) uploads are encrypted by default, and it can be turned off |
 | Keys are managed outside the gateway | The gateway makes and uses the node key |
-| hap.py results confirm genomic equivalence | They come from a window of 600 bases and are a smoke test only |
+| Precision, recall and F1 of 1.0 confirm genomic equivalence | Withdrawn. The caller had been given the true variants. 1.1.0 and 1.1.1 still showed the values in the table of results |
 | Files are uploaded under `/ga4gh/drs/v1/ingest/file` | `/api/v1/drs/ingest/file`; the DRS specification has no upload |
 | The gateway authenticates every request | Depends on the settings, see the section on the gateway |
 | The abstract announced an explanation of AI-assisted engineering | The report never contained one. A sentence is now in the acknowledgements |
