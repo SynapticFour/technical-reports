@@ -6,27 +6,27 @@ flowchart TB
 
   subgraph FerrumStack["Ferrum (Docker Compose)"]
     direction TB
-    G["ferrum-gateway\n(Rust · async)"]
+    G["ferrum-gateway<br/>(Rust · async)"]
 
     subgraph Services["GA4GH Services"]
       direction LR
-      DRS["DRS\n/ingest · /objects · /stream"]
-      TRS["TRS\n/tools"]
-      WES["WES\n/runs"]
-      TES["TES\n/tasks"]
+      DRS["DRS<br/>/ingest · /objects · /stream"]
+      TRS["TRS<br/>/tools"]
+      WES["WES<br/>/runs"]
+      TES["TES<br/>/tasks"]
     end
 
     subgraph Storage["Storage"]
       direction LR
-      PG[("PostgreSQL\nmetadata")]
-      S3[("S3-compatible\nobject store")]
+      PG[("PostgreSQL<br/>metadata")]
+      S3[("S3-compatible<br/>object store")]
     end
   end
 
   subgraph Exec["TES Execution"]
     direction LR
-    C["Cromwell · Nextflow\nCWL · Snakemake"]
-    GK["GATK container\n(docker.sock)"]
+    C["Cromwell · Nextflow<br/>CWL · Snakemake"]
+    GK["GATK container<br/>(docker.sock)"]
   end
 
   R -->|"① multipart ingest"| G
