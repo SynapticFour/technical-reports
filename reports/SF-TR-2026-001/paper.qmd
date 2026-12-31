@@ -131,7 +131,7 @@ behind a unified Rust gateway with shared authentication. Strong implementations
 of the single standards exist. Synaptic Four built Ferrum to run them together.
 
 This version describes Ferrum v0.5.22 (31 December 2026). Several statements in
-versions 1.0.0 to 1.0.3 were wrong or no longer hold. Appendix C lists each of
+versions 1.0.0 to 1.0.3 no longer hold, and a few were wrong. Appendix C lists each of
 them. Please do not cite the earlier versions for licensing, schedulers,
 encryption defaults or performance.
 
@@ -147,8 +147,8 @@ contributions include:
 5. A reproducible laptop demonstration of the services working together.
 
 The timing results in this report come from a very small demonstration and say
-nothing about real workloads. HelixTest is written by the same company as Ferrum.
-Its results are a technical signal, not a GA4GH certification.
+nothing about real workloads. HelixTest works against any GA4GH server and is
+written by the same company as Ferrum. Its results are a technical signal, not a GA4GH certification.
 
 ---
 
@@ -241,10 +241,13 @@ Ferrum does not replace these projects. It targets organisations needing a
 composable, on-premises-first runtime that exercises the standards together.
 Ferrum Lab Kit (Apache-2.0) provides an opinionated on-ramp for laboratories.
 
-Conformance checks come from **HelixTest** (Apache-2.0) [@helixtest2026]. It can
-be run against any GA4GH-compatible platform. It is maintained by Synaptic Four,
-so it is **not** an independent validation of Ferrum. No third party has audited
-Ferrum so far.
+Conformance checks come from **HelixTest** (Apache-2.0) [@helixtest2026], a
+standalone tool that tests GA4GH APIs over HTTP, whoever wrote the server. It
+needs nothing from Ferrum and can be run by anybody against any implementation.
+For Ferrum it shows that the tested parts of the APIs answer as the
+specifications say. HelixTest is maintained by Synaptic Four as well, so this is
+a check that others can repeat, and not an assessment by a third party. There has
+been none so far.
 
 # System Architecture
 
@@ -467,7 +470,9 @@ whole-genome production workloads without independent measurement at scale.
    production-scale WGS. Larger GIAB subsets are planned (see @sec-future).
 2. **Certification** — HelixTest results are a technical conformance signal, not
    official GA4GH certification.
-3. **Independence** — Ferrum, HelixTest and HELIOS come from the same company.
+3. **No outside assessment** — Ferrum, HelixTest and HELIOS come from the same
+   company. The checks can be repeated by anybody, and nobody else has published
+   one yet.
 4. **Licensing** — All repositories named here are Apache-2.0. Ferrum was
    published under BUSL-1.1 up to v0.3.10.
 5. **Encrypted or in place** — Files that are registered in place are not
@@ -534,7 +539,7 @@ and text. Synaptic Four is responsible for both.
 | TRS | Tool Registry Service (GA4GH v2) |
 | htsget | HTTP-based protocol for partial retrieval from BAM/CRAM/VCF files |
 | Crypt4GH | GA4GH encrypted genomics file format; the header can be re-wrapped for another recipient without touching the body |
-| HelixTest | GA4GH conformance test suite (Apache-2.0, Synaptic Four) |
+| HelixTest | Standalone GA4GH conformance test suite for any implementation (Apache-2.0, Synaptic Four) |
 | GIAB | Genome in a Bottle — NIST reference material used for benchmark subsets |
 | BUSL-1.1 | Business Source License 1.1 — licence of Ferrum up to v0.3.10 |
 | OIDC | OpenID Connect — identity layer used for GA4GH Passports |
@@ -553,15 +558,15 @@ and text. Synaptic Four is responsible for both.
 
 : Document change log. {#tbl-changelog}
 
-**Corrected in 1.1.0**
+**Corrected or updated in 1.1.0**
 
 | Versions 1.0.0 to 1.0.3 said | Correct |
 |:---|:---|
 | Ferrum and Lab Kit are licensed under BUSL-1.1 | True up to Ferrum v0.3.10. Apache-2.0 since v0.3.11 (20 November 2026) |
 | Slurm **and LSF** are supported | LSF was never implemented |
-| HelixTest is an independent validation | It is written by the same company |
+| HelixTest provides independent validation | It is a standalone tool that works against any GA4GH server. It is written by the same company, so its results for Ferrum are not a third-party assessment |
 | Re-wrapping rewrites "only the 64-byte Crypt4GH header" | Only the header, but it is longer: 124 bytes for one recipient |
-| Encryption at rest is optional (`encrypt=true`) | It is the default for uploads since v0.3.23 (9 December 2026) |
+| Encryption at rest has to be requested (`encrypt=true`) | Was true then. Since v0.3.23 (9 December 2026) uploads are encrypted by default, and it can be turned off |
 | Keys are managed outside the gateway | The gateway makes and uses the node key |
 | hap.py results confirm genomic equivalence | They come from a window of 600 bases and are a smoke test only |
 | Files are uploaded under `/ga4gh/drs/v1/ingest/file` | `/api/v1/drs/ingest/file`; the DRS specification has no upload |
