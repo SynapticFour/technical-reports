@@ -42,16 +42,16 @@ abstract: |
 license: "CC BY 4.0"
 
 # DOI is assigned on Zenodo upload; set here once available
-doi: "10.5281/zenodo.20628103"
-zenodo: "https://zenodo.org/records/20628103"
-github-release: "https://github.com/SynapticFour/Ferrum/releases"
+doi: "10.5281/zenodo.20612209"
+zenodo: "https://doi.org/10.5281/zenodo.20612209"
+github-release: "https://github.com/SynapticFour/technical-reports/releases/tag/SF-TR-2026-001-v1.1.0"
 
 citation:
   type: report
   publisher: Synaptic Four
-  doi: "10.5281/zenodo.20628103"
-  url: "https://zenodo.org/records/20628103"
-  issued: 2026-06-10
+  doi: "10.5281/zenodo.20612209"
+  url: "https://doi.org/10.5281/zenodo.20612209"
+  issued: 2026-12-31
 
 bibliography: references.bib
 csl: ../../csl/ieee.csl   # IEEE numeric style; adjust path to repo root
@@ -116,7 +116,7 @@ format:
         \fancyhf{}
         \fancyhead[L]{\small\color{gray}Synaptic Four · SF-TR-2026-001}
         \fancyhead[R]{\small\color{ferrumteal}\textbf{TECHNICAL REPORT}}
-        \fancyfoot[L]{\small\color{gray}DOI: 10.5281/zenodo.20628103 · CC BY 4.0}
+        \fancyfoot[L]{\small\color{gray}DOI: 10.5281/zenodo.20612209 · CC BY 4.0}
         \fancyfoot[R]{\small\color{gray}Page \thepage\ of \pageref{LastPage}}
         \renewcommand{\headrulewidth}{0.4pt}
         \renewcommand{\footrulewidth}{0.4pt}
@@ -555,7 +555,7 @@ and text. Synaptic Four is responsible for both.
 | 1.0.1 | 2026-06-09 | PDF layout fixes; inline citations; PDF-safe architecture figure |
 | 1.0.2 | 2026-06-10 | Expanded report content and bibliography (GitHub release only) |
 | 1.0.3 | 2026-06-10 | Architecture diagram via pre-rendered Mermaid PNG; crossref fixes |
-| 1.1.0 | not yet released | Corrections, see below; describes Ferrum v0.5.22; new sections on files used in place, provenance and signed run records |
+| 1.1.0 | 2026-12-31 | Corrections, see below; describes Ferrum v0.5.22; new sections on files used in place, provenance and signed run records |
 
 : Document change log. {#tbl-changelog tbl-colwidths="[12,18,70]"}
 

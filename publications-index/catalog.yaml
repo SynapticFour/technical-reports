@@ -13,15 +13,16 @@ reports:
     title: "Ferrum Architecture: A GA4GH-Native Genomics Platform"
     category: architecture
     status: published
-    version: "1.0.3"
-    date: "2026-06-10"
+    version: "1.1.0"
+    date: "2026-12-31"
     authors:
       - Synaptic Four
     abstract: >
       Ferrum implements a broad set of GA4GH APIs in one composable, on-premises-first
       runtime. Documents motivation, architecture, Crypt4GH integration, multi-engine
-      execution, HelixTest validation, and reproducible benchmarks via the Ferrum
-      GA4GH Demo.
+      execution, HelixTest checks, and a reproducible laptop demonstration. Version
+      1.1.0 describes Ferrum v0.5.22, corrects earlier statements, and adds files used
+      in place, provenance and signed run records.
     keywords:
       - GA4GH
       - genomics
@@ -30,7 +31,7 @@ reports:
       - HelixTest
     doi: "10.5281/zenodo.20628103"
     zenodo: "https://zenodo.org/records/20628103"
-    github_release: "https://github.com/SynapticFour/technical-reports/releases/tag/SF-TR-2026-001-v1.0.3"
+    github_release: "https://github.com/SynapticFour/technical-reports/releases/tag/SF-TR-2026-001-v1.1.0"
     website: "https://synapticfour.com/en/publications/sf-tr-2026-001"
     path: reports/SF-TR-2026-001
     formats:
