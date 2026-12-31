@@ -12,7 +12,7 @@ Published reports are listed at [https://synapticfour.com/en/publications/](http
 
 - [publications-index/catalog.yaml](publications-index/catalog.yaml) — the catalogue
 - [templates/SF-TR-YYYY-NNN-template/](templates/SF-TR-YYYY-NNN-template/) — the scaffold for a new report
-- [reports/SF-TR-2026-001](reports/SF-TR-2026-001/) — Ferrum Architecture, version 1.1.0. Website: [https://synapticfour.com/en/publications/sf-tr-2026-001/](https://synapticfour.com/en/publications/sf-tr-2026-001/)
+- [reports/SF-TR-2026-001](reports/SF-TR-2026-001/) — Ferrum Architecture, version 1.1.1. Website: [https://synapticfour.com/en/publications/sf-tr-2026-001/](https://synapticfour.com/en/publications/sf-tr-2026-001/)
 - [reports/SF-TR-2026-002](reports/SF-TR-2026-002/) — Ferrum Field & Edge, version 1.0.0. Website: [https://synapticfour.com/en/publications/sf-tr-2026-002/](https://synapticfour.com/en/publications/sf-tr-2026-002/)
 
 ## What it does

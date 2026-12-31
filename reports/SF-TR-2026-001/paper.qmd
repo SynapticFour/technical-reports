@@ -1,6 +1,6 @@
 ---
 title: "Ferrum Architecture: A GA4GH-Native Genomics Platform"
-subtitle: "Synaptic Four Technical Report SF-TR-2026-001 · Version 1.1.0"
+subtitle: "Synaptic Four Technical Report SF-TR-2026-001 · Version 1.1.1"
 
 author:
   - name: Synaptic Four
@@ -12,7 +12,7 @@ date: "2026-12-31"
 date-format: "D MMMM YYYY"
 
 # Report metadata (custom fields — used by website templates)
-version: "1.1.0"
+version: "1.1.1"
 report-id: SF-TR-2026-001
 report-category: architecture
 series: "Synaptic Four Technical Reports"
@@ -35,7 +35,7 @@ abstract: |
   APIs in one composable, on-premises-first runtime. This technical report documents
   motivation, system architecture, Crypt4GH integration, multi-engine workflow
   execution, testing with our own HelixTest suite, and a reproducible laptop
-  demonstration. Version 1.1.0 describes Ferrum v0.5.22, corrects statements of
+  demonstration. This version describes Ferrum v0.5.22, corrects statements of
   earlier versions that were wrong or have become outdated (Appendix C), and
   adds provenance, signed run records and the use of files in place.
 
@@ -44,7 +44,7 @@ license: "CC BY 4.0"
 # DOI is assigned on Zenodo upload; set here once available
 doi: "10.5281/zenodo.20612209"
 zenodo: "https://doi.org/10.5281/zenodo.20612209"
-github-release: "https://github.com/SynapticFour/technical-reports/releases/tag/SF-TR-2026-001-v1.1.0"
+github-release: "https://github.com/SynapticFour/technical-reports/releases/tag/SF-TR-2026-001-v1.1.1"
 
 citation:
   type: report
@@ -266,7 +266,7 @@ such as ingest and dataset administration, is under `/api/v1/`.
 @fig-dataplane illustrates the logical data-plane flow in the Ferrum GA4GH Demo
 stack.
 
-![Ferrum GA4GH Demo data plane — logical flow. Arrows represent the direction of API calls. Numbers correspond to the walk-through in @sec-dataplane-walkthrough.](figures/fig-dataplane.png){#fig-dataplane width=72% fig-pos="H"}
+![Ferrum GA4GH Demo data plane — logical flow. Arrows represent the direction of API calls. Numbers correspond to the walk-through in @sec-dataplane-walkthrough.](figures/fig-dataplane.png){#fig-dataplane width=85% fig-pos="H"}
 
 ## Gateway and Service Composition
 
@@ -555,7 +555,8 @@ and text. Synaptic Four is responsible for both.
 | 1.0.1 | 2026-06-09 | PDF layout fixes; inline citations; PDF-safe architecture figure |
 | 1.0.2 | 2026-06-10 | Expanded report content and bibliography (GitHub release only) |
 | 1.0.3 | 2026-06-10 | Architecture diagram via pre-rendered Mermaid PNG; crossref fixes |
-| 1.1.0 | 2026-12-31 | Corrections, see below; describes Ferrum v0.5.22; new sections on files used in place, provenance and signed run records |
+| 1.1.0 | 2026-12-31 | Corrections, see below; describes Ferrum v0.5.22; new sections on files used in place, provenance and signed run records (GitHub release only) |
+| 1.1.1 | 2026-12-31 | Labels in Figure 1 fixed; no change to the text |
 
 : Document change log. {#tbl-changelog tbl-colwidths="[12,18,70]"}
 
