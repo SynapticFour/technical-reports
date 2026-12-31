@@ -29,8 +29,8 @@ reports:
       - Ferrum
       - Crypt4GH
       - HelixTest
-    doi: "10.5281/zenodo.25839983"
-    zenodo: "https://zenodo.org/records/25839983"
+    doi: "10.5281/zenodo.25843810"
+    zenodo: "https://zenodo.org/records/25843810"
     github_release: "https://github.com/SynapticFour/technical-reports/releases/tag/SF-TR-2026-001-v1.1.2"
     website: "https://synapticfour.com/en/publications/sf-tr-2026-001"
     path: reports/SF-TR-2026-001

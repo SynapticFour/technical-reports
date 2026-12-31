@@ -15,9 +15,9 @@ Always prefer the **version DOI** when available. Include the SF-TR identifier f
   institution  = {Synaptic Four},
   number       = {SF-TR-2026-001},
   year         = {2026},
-  version      = {1.1.1},
+  version      = {1.1.2},
   type         = {Technical Report},
-  doi          = {10.5281/zenodo.25839983},
+  doi          = {10.5281/zenodo.25843810},
   url          = {https://synapticfour.com/publications/sf-tr-2026-001},
   note         = {Synaptic Four Technical Report Series}
 }
@@ -25,18 +25,18 @@ Always prefer the **version DOI** when available. Include the SF-TR identifier f
 
 ### APA Style
 
-> Synaptic Four. (2026). *Ferrum Architecture: A GA4GH-Native Genomics Platform* (Synaptic Four Technical Report SF-TR-2026-001, Version 1.1.1). https://doi.org/10.5281/zenodo.25839983
+> Synaptic Four. (2026). *Ferrum Architecture: A GA4GH-Native Genomics Platform* (Synaptic Four Technical Report SF-TR-2026-001, Version 1.1.2). https://doi.org/10.5281/zenodo.25843810
 
 ### Chicago (Author-Date)
 
-> Synaptic Four. 2026. "Ferrum Architecture: A GA4GH-Native Genomics Platform." Synaptic Four Technical Report SF-TR-2026-001, Version 1.1.1. https://doi.org/10.5281/zenodo.25839983.
+> Synaptic Four. 2026. "Ferrum Architecture: A GA4GH-Native Genomics Platform." Synaptic Four Technical Report SF-TR-2026-001, Version 1.1.2. https://doi.org/10.5281/zenodo.25843810.
 
 ### Plain text
 
 ```
 Synaptic Four. Ferrum Architecture: A GA4GH-Native Genomics Platform.
-Synaptic Four Technical Report SF-TR-2026-001, Version 1.1.1 (2026).
-https://doi.org/10.5281/zenodo.25839983
+Synaptic Four Technical Report SF-TR-2026-001, Version 1.1.2 (2026).
+https://doi.org/10.5281/zenodo.25843810
 ```
 
 ## Citing the Report Series (Repository)
