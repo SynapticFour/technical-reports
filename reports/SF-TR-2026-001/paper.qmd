@@ -1,6 +1,6 @@
 ---
 title: "Ferrum Architecture: A GA4GH-Native Genomics Platform"
-subtitle: "Synaptic Four Technical Report SF-TR-2026-001"
+subtitle: "Synaptic Four Technical Report SF-TR-2026-001 · Version 1.1.0"
 
 author:
   - name: Synaptic Four
@@ -8,7 +8,7 @@ author:
     email: contact@synapticfour.com
     url: https://synapticfour.com
 
-date: "2026-06-09"
+date: "2026-12-31"
 date-format: "D MMMM YYYY"
 
 # Report metadata (custom fields — used by website templates)
@@ -266,7 +266,7 @@ such as ingest and dataset administration, is under `/api/v1/`.
 @fig-dataplane illustrates the logical data-plane flow in the Ferrum GA4GH Demo
 stack.
 
-![Ferrum GA4GH Demo data plane — logical flow. Arrows represent the direction of API calls. Numbers correspond to the walk-through in @sec-dataplane-walkthrough.](figures/fig-dataplane.png){#fig-dataplane width=95% fig-pos="H"}
+![Ferrum GA4GH Demo data plane — logical flow. Arrows represent the direction of API calls. Numbers correspond to the walk-through in @sec-dataplane-walkthrough.](figures/fig-dataplane.png){#fig-dataplane width=72% fig-pos="H"}
 
 ## Gateway and Service Composition
 
@@ -391,8 +391,8 @@ The [Ferrum GA4GH Demo](https://github.com/SynapticFour/Ferrum-GA4GH-Demo)
   end-to-end.
 - **Smoke test of the result** — hap.py runs on that window. It shows that the
   pipeline ran through, not that variant calling is correct on a genome.
-- **Machine-readable artefacts** — `benchmark.json`, `drs_micro.json`,
-  `engine_compare.json` in `results/`.
+- **Machine-readable artefacts** in `results/` — `benchmark.json`,
+  `drs_micro.json` and `engine_compare.json`.
 
 # Deployment
 
@@ -409,10 +409,10 @@ laboratories. There is no clinical pilot deployment so far.
 | Profile | RAM | Disk | Notes |
 |:---|:---|:---|:---|
 | Demo subset | 8–12 GB | ~5–15 GB | Synthetic GIAB-style slice |
-| Macro + Crypt4GH | 8–12 GB | + encrypted objects | ~2× pipeline time vs plain |
+| Macro + Crypt4GH | 8–12 GB | + encrypted objects | ~2× the time of plain files on this tiny data set; not representative |
 | Production WGS | 32–64 GB+ | 200 GB–1 TB+ | Not demonstrated; estimate only |
 
-: Demo reference resource planning. {#tbl-resources}
+: Demo reference resource planning. {#tbl-resources tbl-colwidths="[20,14,20,46]"}
 
 ## Reproducibility
 
@@ -467,7 +467,8 @@ whole-genome production workloads without independent measurement at scale.
 # Limitations
 
 1. **Benchmark scope** — Demo uses small synthetic genomic slices, not
-   production-scale WGS. Larger GIAB subsets are planned (see @sec-future).
+   production-scale WGS. Real workflows follow in a separate report (see
+   @sec-future).
 2. **Certification** — HelixTest results are a technical conformance signal, not
    official GA4GH certification.
 3. **No outside assessment** — Ferrum, HelixTest and HELIOS come from the same
@@ -527,7 +528,7 @@ and text. Synaptic Four is responsible for both.
 | [Ferrum Lab Kit](https://github.com/SynapticFour/Ferrum-Lab-Kit) | Apache-2.0 | Opinionated on-ramp for laboratories |
 | [HELIOS](https://github.com/SynapticFour/HELIOS) | Apache-2.0 | Signed run records |
 
-: Related repositories and licenses. {#tbl-repos}
+: Related repositories and licenses. {#tbl-repos tbl-colwidths="[28,16,56]"}
 
 ## Appendix B — Glossary {.unnumbered}
 
@@ -544,7 +545,7 @@ and text. Synaptic Four is responsible for both.
 | BUSL-1.1 | Business Source License 1.1 — licence of Ferrum up to v0.3.10 |
 | OIDC | OpenID Connect — identity layer used for GA4GH Passports |
 
-: Glossary of terms and abbreviations. {#tbl-glossary}
+: Glossary of terms and abbreviations. {#tbl-glossary tbl-colwidths="[16,84]"}
 
 ## Appendix C — Change Log {.unnumbered}
 
@@ -556,7 +557,7 @@ and text. Synaptic Four is responsible for both.
 | 1.0.3 | 2026-06-10 | Architecture diagram via pre-rendered Mermaid PNG; crossref fixes |
 | 1.1.0 | not yet released | Corrections, see below; describes Ferrum v0.5.22; new sections on files used in place, provenance and signed run records |
 
-: Document change log. {#tbl-changelog}
+: Document change log. {#tbl-changelog tbl-colwidths="[12,18,70]"}
 
 **Corrected or updated in 1.1.0**
 
